@@ -1,0 +1,61 @@
+---
+title: "Beatmaker (MPC)"
+description: "Wavey's psychoacoustic record-sampling MPC: sixteen playable pads steered by acoustics, harmonic key, perceptual timing, and vinyl geometry."
+---
+
+**Beatmaker** (`/beatmaker`) is Wavey's playable record-sampling MPC. Every sound comes directly from records — carved out of their transients, hooks, locked grooves, and stems — and shaped by **deterministic psychoacoustics** so the instrument feels tuned to the music under your fingers.
+
+While **Promo** (`/promo`) is Wavey's one-shot engine for turning a track into a finished soundtrack and video in one pass, **Beatmaker** is the tactile performance instrument: pads first, immediate response, built for live finger-drumming, chopping, sequencing, resampling, and sharing.
+
+## Psychoacoustic steering, not black-box automation
+
+Instead of generating generic patterns for you, Beatmaker measures the acoustics of the record and calibrates the pads so every gesture stays musical:
+
+- **Hook and attack discovery** — `source::hooks` finds up to three repeated two-bar passages, re-fits local tempo and beat phase, snaps downbeats to low-band attacks, and separates clean percussive transients (`LOW`, `SNAP`, `TOP`) from melodic and vocal chops (`CHOP`, `SLICE`).
+- **Perceptual attack centers (P-centers)** — Measures onset rise times so slow-attack hits (like vocal syllables or warm brass stabs) and sharp transients feel equally tight on the beat when triggered.
+- **Harmonic key and scale guidance** — Reads pitch-salience chroma directly from the record to expose its tonic, mode, Camelot position, and in-key scale intervals — guiding melodic pad pitch and harmonic fit when layering a second record.
+- **K-weighted loudness and critical-band balance** — Evaluates perceived loudness and four perceptual frequency bands (`sub`, `low-mid`, `presence`, `air`) across the 16-pad kit so quiet tops, mid chops, and heavy kicks hit with balanced perceived weight without masking clash.
+- **Measured groove pocket** — Reads the natural micro-timing swing ratio directly from the record's inter-onset intervals so you can snap pattern swing to the record's own human pocket in one click.
+- **Stem-aware kits** — When four-stem separation is present, any pad or layer reads directly from `Drums`, `Bass`, `Other`, `Vocals`, `Instrumental`, `Backing`, or `Music` aligned to the exact same frame grid.
+
+## Vinyl Rack and SPREAD
+
+Beatmaker puts the turntable's physical rack directly onto each pad. Choose a vinyl scene per pad from the pad sheet:
+
+- **Off** — Clean direct cut from the record.
+- **3 Needles** — Positions two secondary read heads behind the stylus along the revolution ladder (`RUNGS`), turning a single chop into a rhythmic poly-head echo locked to the platter's geometry.
+- **Split Walls** — Stereophonic groove-wall separation with adjustable depth.
+- **Worn Halo** — Physical vinyl wear and harmonic halo with adjustable depth.
+
+| SPREAD rung | Near head | Far head | Feel on a 1-turn bar |
+| --- | --- | --- | --- |
+| `1/16` | 1/16 turn | 1/8 turn | Tight 16th/8th roll |
+| `1/8` | 1/8 turn | 1/4 turn | Straight eighths, house |
+| `3/16` | 3/16 turn | 3/8 turn | Dotted-eighth dub syncopation |
+| `1/4` | 1/4 turn | 1/2 turn | On-the-grid pulse |
+| `1/3` | 1/3 turn | 2/3 turn | Triplet 3-against-4, jungle, footwork |
+| `3/8` | 3/8 turn | 3/4 turn | Wide dotted bounce |
+
+When **3 Needles** is active, you can step the **Spread** ruler per pad and watch all three heads move along the revolution ruler in real time.
+
+## Live sample shaping and resampling
+
+Every pad can be carved, sampled, and layered on the fly without leaving the beat:
+
+- **Tap-to-Drop needle** — Tap or drag anywhere along the top record waveform strip to move the selected pad's drop point. Beatmaker snaps the drop to the nearest spectral-flux onset peak within ±35 ms, preserving the attack transient intact.
+- **Direct mic and line-in sampling** — Click **Mic** on any pad to sample straight from your microphone or audio interface with a live input level meter, raw unprocessed capture, and automatic leading-silence trim.
+- **Second record and sample intake** — Click **+ File** on any pad to drop in a second record or one-shot. Beatmaker measures its key and applies the minimal semitone shift (`-6` to `+6` st) so it locks harmonically with the main record.
+- **Live sample edit** — Shape each pad instantaneously with **Tone** (bipolar low-pass / high-pass filter), **Rev** (instant buffer reverse), **Tune** (`-12` to `+12` semitones), **Loop**, **Trim** (start and end region), **Decay** envelope, and **Choke** groups (`Off`, `1`, `2`, `3`).
+- **Skip back and resample** — An always-on 40-second stereo ring buffer (`AudioWorklet`) listens silently on the pad bus. Click **Skip back** after any live jam to capture the last 2 bars — trimmed cleanly to the first hit — directly onto the selected pad, or Shift-click to download the last 4 bars as a 16-bit stereo WAV.
+
+## Recording, playing, and exporting
+
+Beatmaker follows classic hardware pad-sampler muscle memory on phone, laptop, or MIDI pads:
+
+- **Dual recording transport** — Use **Rec** (`Shift+Enter`) for a 1-bar count-in that replaces only the pad lanes you strike on that pass, or **Ovd** (`Enter`) to punch live overdubs in and out without stopping the beat. Press `Shift+Space` (or Shift-click **Play**) for **Play Start** from bar 1, beat 1. A 4-beat pulse strip above the pads tracks every beat and count-in pulse.
+- **Timing Correct (TC)** — Switch between `1/16`, `1/8`, and **Free** (unquantized recording that stores exact human micro-timing per hit), or snap swing to the record's measured **Pocket**.
+- **Pad modes** — Switch immediately above the 4×4 grid between **Pads**, **Mute** (`M` — tap any pad to mute or unmute its lane live), **16 Lvl** (16-step velocity spread), and **Keys** (melodic Scale, Pentatonic, or Chromatic layout locked to the record's detected key with tonic and fifth anchor rings).
+- **Real-time Erase and Clear** — Hold `Backspace` (or latch **Erase**) and hold any pad while the beat plays to erase its hits as the playhead sweeps past, or click **Clear** for a blank pattern (with full **Undo** / **Redo**).
+- **Momentary punch-in bar** — Hold **Roll 1/16** for beat-locked stutters, **Filter** for a warm resonant bus sweep, or **Drop** to mute drums for a live breakdown — release to snap straight back to the groove.
+- **Expressive pad surface and MIDI** — Strike velocity responds to distance from pad center on touch and mouse, continuous pointer pressure / Force Touch while held, and vertical drag modulation. Play from `1234 / QWER / ASDF / ZXCV` or plug in a Web MIDI pad controller mapped bottom-left from `C1` with full velocity and polyphonic / channel aftertouch.
+- **Patterns, songs, and exports** — Record across 1, 2, or 4 bars, store four pattern slots (`A`–`D`), chain them into a song, **Bounce WAV** (lossless 16-bit stereo offline mixdown with every pad's live trim, tune, filter, and K-weighted balance), **Export MIDI** (`.mid` mapped bottom-left from `C1` with swing and micro-timing), or share a link to the full screen or a single pad.

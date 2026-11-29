@@ -1,47 +1,35 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Go from a raw audio file to a mastered track, a playable picture record, a 16-pad beat, and a promo film."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+Wavey works directly in your browser at `wavey.ai` and natively on iPhone. You do not need to install plugins or create an account to master a track, deal pads in Beatmaker, or cut a promo.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+## Bring a track in
 
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+Wavey accepts WAV, AIFF, FLAC, MP3, M4A, AAC, ALAC, Opus, Ogg, and video files straight from your device. Every file stays in your local library and is decoded through SoundKit's deterministic media pipeline.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
-
-    ```bash
-    npm install your-package
-    ```
+  <Step title="Master your mix">
+    Open `/master` and drop a stereo mix onto the intake unit. Wavey measures spectral balance, dynamics, stereo width, and sibilance, then generates a set of distinct masters tailored to your material. Audition every version loudness-matched against your original mix and download lossless WAV files.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
-
-    ```bash
-    your-cli init
-    ```
+  <Step title="Press a picture record">
+    Open `/cut` to press your track onto a 7" (`single45` or `single45vintage`), 10" (`ten`), or 12" (`lp`) picture record. Choose your cover artwork from Darkroom, set your paper and label typography, and cut a continuous spiral groove from lead-in to locked run-out.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
-
-    ```bash
-    your-cli start
-    ```
+  <Step title="Play it on the deck">
+    Open `/deck` to place up to four records on the shelf. Touch the platter to scratch, drop locked grooves, test eight turntable scratch presets, or engage geometry-locked Vinyl VFX like **THREE NEEDLES** and **WORN HALO**.
+  </Step>
+  <Step title="Deal pads in Beatmaker">
+    Open `/beatmaker` and drop a track. Wavey reads its onsets, tempo, and hooks, then deals sixteen playable pads straight from the record. Tap pads by touch, keyboard (`1234 / QWER / ASDF / ZXCV`), or MIDI controller, record overdubs, shape syncopation with **Spread**, and chain patterns into a song.
+  </Step>
+  <Step title="Cut a one-shot Promo">
+    Open `/promo` to build a 15, 30, or 60 second beat-matched video in one pass. Choose a musical style (**Chop**, **Mashup**, **Scratch**, or **Cinematic**), pick a visual treatment (**Poster**, **Cinema**, or **Dead air**), and export a stereo MP4 sized for Story (`9:16`) or Post (`4:5`).
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Recommended next reads
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+- Learn how audio lives inside the image in [Picture records](/products/records).
+- Explore the physics behind the platter in [The deck & vinyl VFX](/products/deck).
+- Dive into Wavey's record-sampling MPC in [Beatmaker](/products/beatmaker).
+- Read the signal-processing guarantees in [Engine architecture](/architecture/engine).

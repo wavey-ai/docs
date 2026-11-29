@@ -1,0 +1,40 @@
+---
+title: "Picture records"
+description: "RIAA-proportioned digital records that store recoverable audio inside the continuous spiral groove of an image."
+---
+
+A Wavey record is a **Bitneedle picture record**: an image that carries recoverable audio inside its own visual spiral. When you drop a Wavey record onto a deck, the artwork is the audio medium.
+
+## RIAA record geometry
+
+Every pressing profile follows physical RIAA dimensions and curated pressing-plant label specifications. Three disc diameters and two 7-inch label trims govern groove capacity, turn speed, and run-out clearance:
+
+| Profile | Format | Outside diameter | Outermost groove | Inside recording diameter | Label diameter | Centre hole |
+| --- | --- | --- | --- | --- | --- | --- |
+| `single45` | 7" modern | 174.6 mm | 168.3 mm | 107.95 mm | 92.1 mm | 7.5 mm (+ 38.1 mm dink) |
+| `single45vintage` | 7" vintage | 174.6 mm | 168.3 mm | 107.95 mm | 84.0 mm | 7.5 mm (+ 38.1 mm dink) |
+| `ten` | 10" | 250.8 mm | 241.3 mm | 120.65 mm | 100.0 mm | 7.24 mm |
+| `lp` | 12" LP | 301.6 mm | 292.1 mm | 120.65 mm | 100.0 mm | 7.24 mm |
+
+Each 7-inch profile models the 35.1 mm knockout inside a 38.1 mm dink independently of label trim, giving `single45vintage` wider run-out and locked-groove clearance around the label.
+
+## Anatomy of the spiral groove
+
+From rim to label, a record is cut as one continuous spiral:
+
+1. **Lead-in (2 fixed turns)** — Encodes the `BRD1` bootstrap descriptor in a calibrated 64-rung grey ladder (values `96` to `159`, 6 bits per pixel) so any decoder can read palette, title, artist, label, catalogue number, and URL before interpreting the programme.
+2. **Programme** — The main audio payload encoded at up to 20 bits per pixel in RGB or toned colour along the fitted groove pitch.
+3. **Silent groove (2–3 turns)** — Picks up at the exact exit angle of the programme so the stylus transitions cleanly without a seam.
+4. **Run-out** — Spirals toward the label at 6.4 mm per turn, carrying any overflow descriptor bytes in matte iso-luma rungs.
+5. **Locked groove (1 closed ring)** — Terminates the side in an endless physical loop.
+
+## Dual-path audio fidelity
+
+Wavey pairs two complementary audio representations so records remain both portable as standalone images and pristine in studio playback:
+
+- **Groove audio (EnCodec / ECDC)** — Discrete neural audio frames packed directly into the picture record's spiral. Share the image alone and any Wavey deck reads the spiral and decodes the track straight off the picture.
+- **SoundKit v2 streams** — When a track lives in your device library, Wavey stores an indexed SoundKit v2 frame stream (Opus and lossless FLAC with a byte-offset sidecar) for instant random-access seeking and bit-exact playback without touching the neural groove decoder.
+
+## Pressings, editions, and Drops
+
+Once a record is cut, you can pair it with custom labels and covers from Darkroom, add an A-side and B-side, sign it with vector autograph layers, and publish numbered editions through **Drop** (`/drop`). Each edition is a playable, ownable record linked to its artist and release metadata.

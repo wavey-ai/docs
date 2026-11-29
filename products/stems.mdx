@@ -1,0 +1,32 @@
+---
+title: "Stem separation"
+description: "Pure-Rust four-stem HTDemucs separation with pinned overlap-add parity across iPhone, browser WebAssembly, and cloud."
+---
+
+Wavey separates any mono or stereo track (up to ten minutes) into four phase-aligned stems: **vocals**, **drums**, **bass**, and **other**.
+
+The pipeline lives in `stemsplits`, a pure-Rust implementation of the MIT-licensed four-stem **HTDemucs v4** hybrid transformer (48-channel dual spectrogram/waveform encoder-decoder joined by a 5-layer, 512-channel cross-domain transformer, 533 tensors, 41.98M parameters).
+
+## One pinned seam everywhere
+
+Wavey defines the STFT/iSTFT contract, chunk plan, and overlap-add seam once in Rust (`stemsplits-stft` and `stemsplits-demucs`) and runs that exact definition across every target:
+
+- **Segment geometry** — Cuts tracks into **7.8-second segments** (343,980 frames at 44.1 kHz) with **25% overlap**, reconstructed with triangular overlap-add.
+- **Verified numerical parity** — `stemsplits-stft` matches on-device Swift/vDSP transforms to within `f32` rounding, and the full Rust forward pass matches reference activations layer-by-layer to `3e-6`.
+- **Zero-framework inference kernels** — Ships with Wavey's own Rust and C SIMD GEMM kernels (including WebAssembly relaxed SIMD in the browser), achieving **RTF 1.61** single-threaded per 7.8-second segment without shipping Python or external inference runtimes.
+
+## Browser and cloud execution
+
+Wavey supports both local browser worker pools (`stemsplits-wasm`) and parallelized cloud separation:
+
+- **Concurrent segment dispatch** — `stemsplits-web` resamples input to 44.1 kHz via FFT resampling, encodes segments as aligned `192 kbps` SoundKit v2 stereo Opus streams (compensating for Opus codec delay and tail padding on both directions), and dispatches segments concurrently.
+- **Streaming live preview** — As early segments finish assembling in temporary Origin Private File System (OPFS) storage, you can audition up to the first 30 seconds of each separated stem immediately while the rest of the track completes.
+- **Zero retention** — Cloud separation endpoints stream responses back to your device and never store submitted audio.
+
+## Built into the rest of Wavey
+
+Separated stems are first-class tracks in your local library and connect directly into every other Wavey instrument:
+
+- **Beatmaker (MPC)** — Route any pad or sequencer layer to `Drums`, `Bass`, `Other`, `Vocals`, `Instrumental`, `Backing`, or `Music` from one packed 8-channel buffer (`beatmaker/src/beatmaker/stems.rs`).
+- **Promo** — Replace the record's drums cleanly under a custom hook kit while keeping vocals on a dedicated bus.
+- **Mastering** — Supply aligned stem measurements to guide EQ, stereo width, and vocal de-essing while rendering the original stereo mix untouched.

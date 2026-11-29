@@ -1,0 +1,42 @@
+---
+title: "The deck & vinyl VFX"
+description: "Real-time turntable mechanics, scratch acoustics, four-deck performance, and polar record-coordinate effects."
+---
+
+The Wavey deck runs on `record-player` (`ScratchAcousticDsp`), a Rust acoustic and mechanical renderer shared between the iPhone app and the browser AudioWorklet.
+
+At settled `1×` playback, the engine passes programme audio through **bit-exact**. The moment a hand touches the platter, slows the motor, reverses the disc, or drops a locked groove, the signal responds the way a real stylus responds to moving vinyl.
+
+## Mechanical and acoustic modeling
+
+`ScratchAcousticDsp` simulates the complete turntable path at host sample rate:
+
+- **Platter and drive physics** — Models an SL-1200MK7 seed mechanics profile including platter inertia, motor torque, bearing friction, slipmat coupling, hand contact, braking, free spin, pitch throw, needle lift, and run-out.
+- **Stylus acoustics** — Applies velocity-dependent gain and RIAA speed tilt away from nominal speed, alongside pressing eccentricity, warp, surface foley, groove wear, and pressing defects.
+- **Scratch performance engine** — Includes eight timed scratch presets (**Baby**, **Stab**, **Chirp**, **Transform**, **Flare**, **Crab**, **Orbit**, and **Drum**) with sample-timed click shaping, scratch-gate state, crossfader automation, and deterministic replay logs.
+- **Four-deck shelf** — Up to four concurrent turntables (`A`, `B`, `C`, `D`) share a single `AudioContext` clock and master metering channel. Unloaded seats consume zero engine resources, and throwing between decks swaps focus silently without pausing or reloading audio.
+
+## Geometry-driven Vinyl VFX
+
+Traditional audio effects run on wall-clock milliseconds. Wavey's **Vinyl VFX** processor runs in **record coordinates** — indexed by platter angle and unwrapped revolution count inside a 131,072-bin polar memory per revolution (oversampling a 33⅓ RPM revolution at 48 kHz by ~1.5×).
+
+Because every effect is anchored to the groove itself, it holds phase when the platter slows, stops, reverses, or moves under your hand:
+
+| Scene | Behavior |
+| --- | --- |
+| **THREE NEEDLES** | Places two extra read heads behind the stylus at a fraction of one revolution (`1/16`, `1/8`, `3/16`, `1/4`, `1/3`, `3/8` turn) and twice that distance, turning any groove into rhythmic syncopation. |
+| **ADJACENT GHOST** | Reads bleed from neighboring revolution turns in polar memory. |
+| **SPLIT WALLS** | Separates and modulates groove wall geometry across stereo space. |
+| **WORN HALO** | Accumulates phase-indexed groove wear in persistent wear bins as the stylus rides a section. |
+| **INNER FIRE** | Introduces radius-sensitive inner-groove harmonic saturation. |
+| **CUT CONSTELLATION** | Spatializes polar cut taps around the revolution ring. |
+| **PINCH** | Models stylus pinch distortion under dynamic modulation. |
+| **OVERCUT** | Layer-cuts high-energy groove excursion artifacts in record coordinates. |
+
+<Note>
+  Polar memory and halo wear buffers allocate lazily. A clean deck running with no VFX scene allocates zero VFX memory bytes.
+</Note>
+
+## Deterministic takes and replay
+
+Every gesture on the deck is captured as sample-timed mechanical controls (`ScratchGestureMapper` and `scratch_performance_schema`). A live scratch or vinyl-effect pass can be saved as a compact performance log and re-rendered offline through the exact same DSP engine for Beatmaker pads, loops, or release exports.

@@ -1,0 +1,43 @@
+---
+title: "Promo"
+description: "One-shot beat-matched promo films and mastered soundtrack arcs cut directly from your track."
+---
+
+**Promo** (`/promo`) is Wavey's one-shot studio for turning a track into a release-ready short film. Drop an audio file, pick a musical style and visual treatment, and export a 15, 30, or 60 second stereo MP4 ready for vertical Story (`9:16`, `1080 × 1920`) or Post (`4:5`, `1080 × 1350`).
+
+Promo shares the underlying Rust `beatmaker` engine with Wavey's MPC, but optimizes the entire workflow for **one-shot finished outcomes** rather than manual step programming.
+
+## Automatic musical arc
+
+When you drop a track into Promo, `programme::arrange` analyzes its tempo, energy curve, and detected hooks, then builds a structured soundtrack arc:
+
+| Section | Musical progression |
+| --- | --- |
+| **HOOK** | Introduces the record's detected hook under a warm low-pass filter; hi-hats join halfway through. |
+| **BUILD** | Locks a four-on-the-floor kick underneath a doubling snare roll, stuttered lead slice, opening filter sweep, and a reverse riser, half-beat gap, or tape stop. |
+| **DROP** | Launches the full loop with kick/snare impact and kick-keyed bus ducking on the music layer. |
+| **BREAK → BUILD → DROP** | Automatically inserts a second tension-and-release peak for longer cuts (12+ bars). |
+| **RELEASE** | Resolves with a stutter tag, final impact hit, and the hook fading under a closing filter. |
+
+Every arranged promo passes through the engine's built-in **mastering stage**: 10 Hz DC high-pass, passage-calibrated level setting, soft-knee bus compression, and a `-1 dBFS` lookahead limiter.
+
+## Four promo styles
+
+Promo arranges your hook kit and source record in four distinct styles (`beatmaker::styles`):
+
+- **Chop** — Flips the hook's eight beat slices rhythmically across the dealt kit.
+- **Mashup** — Rides the source record from its hook underneath the kit's drums, floating vocals on top with phrase-end stutters.
+- **Scratch** — Performs turntable scratch cuts of the hook's vocal over the groove.
+- **Cinematic** — Plays the original record intact, framed by a filter swell, sub impacts, and spacious reverb.
+
+When stems are available, the kit's drums replace the record's drums cleanly and vocals ride their own dedicated bus.
+
+## Visual looks and typography
+
+Pair the soundtrack with images from your device or Darkroom and switch between three signature visual treatments:
+
+- **Poster** — High-contrast cut-paper kinetic frames in Wavey pink and paper white.
+- **Cinema** — Warm photographic film grain and amber accents.
+- **Dead air** — Crisp RGB scan-line CRT motion synced to the beat.
+
+Add release title, artist credit, and date copy in the **Words** tab, preview synced playback live, and export directly to MP4 with stereo sound — free and with no account required.

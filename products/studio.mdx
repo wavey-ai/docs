@@ -1,0 +1,38 @@
+---
+title: "Studio & release tools"
+description: "Low-latency remote DAW monitoring, RAW artwork development in Darkroom, presaves, and signed record Drops."
+---
+
+Beyond cutting, mastering, and beatmaking, Wavey gives artists and engineers the complete bridge from a DAW session to fans' hands.
+
+## Studio: live remote DAW monitoring
+
+**Studio** (`/studio`) streams live, multi-track studio audio straight from your DAW to authorized listeners in any browser or iOS device.
+
+### End-to-end signal chain
+
+```text
+DAW (Logic Pro / AUv3 host)
+  -> autx AUv3 plugin (sample-clocked S24LE PCM over local app-group socket)
+  -> daw-nexus (persistent per-track Opus encoder, independently encrypted SoundKit v2 packets)
+  -> shared 5 ms contributor epoch (packet multiplex, no PCM summing)
+  -> MTU-capped multichannel RaptorQ UDP+FEC datagrams
+  -> browser web-audio-mixer (one SharedArrayBuffer PCM ring per track -> AudioWorklet -> Web Audio graph)
+```
+
+- **Three latency allowances** — Listeners choose **Minimum (20 ms)**, **Low (25 ms)**, or **Resilient (75 ms)** directly on the monitor screen.
+- **Hardware-clocked multitrack browser mix** — `web-audio-mixer` eliminates `postMessage` PCM copies and MPEG-TS framing from the hot path, placing every track at exact `AudioContext` hardware sample frames via `SharedArrayBuffer` rings with per-track mute, solo, stem gain, and mastering-grade live metering.
+- **Studio keys & room access** — Pair a DAW from `/studio/keys`, manage invited listeners in `/studio/<address>/people`, and share a clean `/studio/<address>` link that starts monitoring on a single tap.
+
+## Darkroom: RAW & cover artwork
+
+**Darkroom** (`/art`) is Wavey's local photographic and print-artwork workspace powered by `soundkit-raw` and `soundkit-avif` in WebAssembly:
+
+- **Camera RAW decoding** — Decodes 16-bit camera RGB directly in the browser with linear colour processing, tone curves, and proportional crop/resize.
+- **Wide-gamut AVIF pipeline** — Encodes and decodes 8-, 10-, and 12-bit AVIF images with checked sRGB colour metadata.
+- **Covers, posters, and record labels** — Design square release covers, 9-tile Instagram grids, posters, and RIAA-proportioned record labels from one image collection.
+
+## Presaves & Drops
+
+- **Presaves (`/presaves`)** — Publish release pre-save pages directly from your cover design and track real-time save counts, geography, streaming services, and new vs. returning listeners.
+- **Drops (`/drop`)** — Package A/B-side picture records, layer vector autographs directly onto the pressing, configure limited numbered editions, and share permanent play links where fans can spin, scratch, and own the record outright.

@@ -1,0 +1,36 @@
+---
+title: "Engine architecture"
+description: "How Wavey runs one deterministic Rust audio core across iPhone and the browser with zero-allocation real-time contracts."
+---
+
+Wavey's audio reliability comes from a strict architectural boundary: **every musical, physical, and signal-processing decision lives once in Rust**, while the iPhone app (Swift / C ABI) and web app (JavaScript / WebAssembly) own only UI, storage, and host audio callbacks.
+
+## Shared crates, dual targets
+
+| Crate | Responsibility | Targets |
+| --- | --- | --- |
+| `record-player` | `ScratchAcousticDsp`, SL-1200MK7 mechanics, scratch presets, polar Vinyl VFX | iOS C ABI + Browser AudioWorklet WASM |
+| `beatmaker` | Source onset/hook analysis, `needle_fit`, 16-layer MPC patterns, promo arrangement & mastering render | iOS C ABI + Browser WASM |
+| `mastering-engine` | Deterministic psychoacoustic mastering, M/S EQ, width, de-essing, dynamics, limiting | Native CLI + Cloud + Browser WASM |
+| `stemsplits` | Pure-Rust 4-stem HTDemucs v4 STFT, chunk plan, overlap-add seam, SIMD GEMM kernels | Native ARM64 + Core ML + Browser WASM |
+| `soundkit` | Deterministic audio/video/RAW/AVIF codecs, WAV/RF64, `rubato` sinc resampling, SoundKit v2 streams | Native + Browser WASM |
+| `bitneedle` | RIAA record geometry, `BRD1` lead-in/run-out descriptors, spiral picture-record cutting and reading | Native + Browser WASM |
+| `daw-nexus` | AUv3 local PCM bridge, per-track Opus encoding, encrypted SoundKit v2 epochs, RaptorQ UDP+FEC | macOS / iOS native |
+
+## Real-time audio contract
+
+Wavey enforces hardware-grade guarantees on its live audio path:
+
+- **`#![forbid(unsafe_code)]` audio rendering** — `record-player`'s DSP path forbids unsafe Rust across the renderer.
+- **Zero heap allocation on the audio thread** — All playback buffers and state are bounded and preallocated; automated allocation guards fail tests if any live render call allocates.
+- **Deterministic live-to-offline parity** — Timed controls use absolute sample frames. A scratch routine, locked groove, or Beatmaker take rendered offline through the take worker reproduces the exact live performance.
+- **Bit-exact transparent bypass** — At settled `1×` nominal platter speed with no active VFX, `ScratchAcousticDsp` passes programme audio through untouched.
+
+## Mobile-first browser memory discipline
+
+Running studio-grade audio inside mobile Safari requires strict memory bounds. Wavey's web engine is engineered and device-tested against tight mobile budgets:
+
+- **Bounded source-window decoding** — Rendering a single locked groove decodes only the required neighboring turns instead of retaining an entire stereo track in JavaScript arrays.
+- **16-bit PCM transport segments** — Whole-record playback transfers compact `s16` planes via transferable buffers, cutting browser array footprints in half while preserving stereo channels.
+- **Serialized worker queues & idle teardown** — Dedicated analysis, decoding, and take-render workers run one job at a time, cancel cleanly on track replacement, enforce strict byte-accounted caches, and terminate after idle timeouts.
+- **Co-built WASM from source** — Browser WebAssembly artifacts are built directly from the same working Rust trees the phone links, guaranteeing identical codec and DSP behavior across platforms.

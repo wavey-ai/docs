@@ -1,0 +1,41 @@
+---
+title: "Mastering"
+description: "Deterministic psychoacoustic stereo mastering in Rust that generates distinct, measurable masters tailored to your mix."
+---
+
+Wavey **Mastering** (`/master`) runs on `mastering-engine`, a deterministic offline mastering pipeline written in Rust. Its foundation is signal processing and psychoacoustics — not black-box generative models, preset genre targets, or fixed reference tracks.
+
+## Measure, propose, render, verify
+
+Drop a stereo mix (or an entire album) and Wavey generates the distinct master versions that your material genuinely supports. No sound-direction input is required upfront: you audition each version loudness-matched against your mix, inspect every processing measurement, and choose the master that serves your record.
+
+Every decision passes through a closed verification loop across five acoustic dimensions:
+
+- **Frequency and phase** — Tonal balance, narrow resonances, filter phase behavior, and timing coherence.
+- **Dynamics over time** — Transient attack preservation, sustain body, release recovery, pumping, and section-to-section contrast.
+- **Nonlinear behavior** — Level-dependent harmonics, intermodulation, soft clipping, and anti-aliased headroom control.
+- **Stereo behavior** — Inter-channel correlation, frequency-dependent width, low-end center stability, and mono compatibility.
+- **Perception** — Loudness integration, spectral masking, brightness, and listener preference at matched loudness.
+
+The engine measures the source using STFT and mel analysis, proposes a bounded change, renders it, compares the outcome against explicit psychoacoustic rules, and keeps or rejects the move. Leaving a stage untouched always remains a valid candidate.
+
+## Transparent stage-by-stage measurements
+
+Every mastering set writes a structured manifest (`set.json`) and per-version render report exposed directly in the Mastering desk:
+
+| Stage | What you see and verify |
+| --- | --- |
+| **EQ** | Exact curve against your mix by band for stereo, mid, and side channels. |
+| **Width** | Per-band stereo width and exact spatial change introduced by M/S processing. |
+| **De-ess** | Detected sibilant band, keyed frame timeline, and per-frame attenuation. |
+| **Compress** | Ratio, gain-reduction curve, loudness trajectory, and crest factor over time. |
+| **Limit** | Peak trajectory, gain-reduction history, and true-peak ceiling. |
+| **Adjust** | Bounded musical trim steps and presets valid for the chosen version. |
+
+During playback, the browser meter column measures **momentary**, **short-term**, and **integrated loudness**, **true peak**, **stereo correlation**, and a live **goniometer**.
+
+## Stem-informed mastering and album mode
+
+- **Optional aligned stems** — When `drums`, `bass`, `other`, and `vocals` stems are present, they supply cleaner acoustic evidence for tonal balance, stereo width, and vocal de-essing. The renderer always processes your original untouched stereo mix so no separation artifacts ever enter the master.
+- **Album mastering** — Drop multiple mixes together to analyze an entire release, preview suggested running order, and master the album consistently on device or in the cloud.
+- **Shareable A/B links** — Send a private listening link (`/master/<id>`) so collaborators can compare versions loudness-matched in any browser and download full-resolution WAV files.
